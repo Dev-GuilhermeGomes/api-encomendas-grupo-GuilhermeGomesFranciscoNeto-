@@ -2,7 +2,9 @@
 
 **Grupo:** Guilherme Gomes e Francisco Neto / Gameplay RJ
 
-Análise feita sobre o código completo do repositório (`src/`, `package.json`, CI, `README.md`, `.gitleaks.toml`). Nota: o `README.md` diz que a API está **«em produção desde 2025»**, por isso tudo o que está "simplificado" no código deve ser tratado como risco real, não como exercício teórico.
+Análise inicial feita sobre o código completo do repositório (`src/`, `package.json`, CI, `README.md`, `.gitleaks.toml`). Nota: o `README.md` diz que a API está **«em produção desde 2025»**, por isso tudo o que estava "simplificado" no código foi tratado como risco real, não como exercício teórico.
+
+As quatro ameaças prioritárias têm agora testes de regressão e controlos no CI. O segredo JWT foi removido dos ficheiros atuais e a aplicação exige `JWT_SECRET`; a verificação de histórico continua a detetar exposições em commits antigos, que exigem rotação do segredo e limpeza coordenada do histórico Git.
 
 ## Casos de abuso
 

@@ -1,0 +1,64 @@
+name: seguranca-api-encomendas-gameplay-rj
+
+on:
+  # Verifica cada pull request antes da integração.
+  pull_request:
+  # Volta a verificar a branch principal após cada alteração.
+  push:
+    branches: [main]
+
+# Os jobs só precisam de ler o código do repositório.
+permissions:
+  contents: read
+
+jobs:
+  testes-seguranca:
+    # Executa testes de regressão para login, IDOR e exposição de dados.
+    runs-on: ubuntu-latest
+    steps:
+      # Obtém o código que será validado.
+      - uses: actions/checkout@v4
+      # Usa a versão de Node suportada pelo projeto.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      # Instala exatamente as dependências registadas no lockfile.
+      - run: npm ci
+      # Executa os testes funcionais e os testes de segurança do grupo.
+      - run: npm test
+
+  dependencias:
+    # Deteta vulnerabilidades conhecidas nas dependências do projeto.
+    runs-on: ubuntu-latest
+    steps:
+      # Obtém o código e o lockfile que serão analisados.
+      - uses: actions/checkout@v4
+      # Seleciona o runtime usado pelo projeto.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      # Instala as versões exatas antes de executar a auditoria.
+      - run: npm ci
+      # Falha se existir pelo menos uma vulnerabilidade de severidade alta.
+      - run: npm audit --audit-level=high
+
+  segredos:
+    # Analisa ficheiros e histórico Git para detetar segredos expostos.
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+    steps:
+      # Obtém o código e permite analisar também o histórico Git.
+      - uses: actions/checkout@v4
+        with:
+          # O histórico completo é necessário para verificar segredos antigos.
+          fetch-depth: 0
+      - name: Instalar gitleaks
+        # Instala uma versão explícita do scanner no runner.
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -sSfL -o "$RUNNER_TEMP/gl.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/gl.tar.gz" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      # Redige os valores encontrados e faz o job falhar quando há segredos.
+      - run: gitleaks detect --redact --no-banner --exit-code 1

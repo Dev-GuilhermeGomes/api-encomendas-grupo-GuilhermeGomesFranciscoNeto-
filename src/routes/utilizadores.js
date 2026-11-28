@@ -7,7 +7,8 @@ const router = express.Router();
 // Perfil do utilizador autenticado.
 router.get("/me", autenticar, async (req, res) => {
   const linhas = await db.query(
-    `SELECT * FROM utilizadores WHERE id = ${req.utilizador.sub}`
+    "SELECT id, nome, email FROM utilizadores WHERE id = ?",
+    [req.utilizador.sub]
   );
 
   if (linhas.length === 0) {

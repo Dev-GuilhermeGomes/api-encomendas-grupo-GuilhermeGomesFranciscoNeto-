@@ -9,6 +9,9 @@ npm install
 npm start
 ```
 
+Antes de iniciar, define `JWT_SECRET` com um valor aleatório forte. Em produção,
+guarda-o no gestor de segredos do ambiente; não o coloques no repositório.
+
 ## Endpoints
 
 | Método | Rota | Descrição |
@@ -21,6 +24,6 @@ npm start
 
 ## Notas da equipa anterior
 
-- Há um TODO antigo no `src/config.js` sobre variáveis de ambiente.
+- A aplicação falha ao arrancar se `JWT_SECRET` não estiver definida.
 - O CI executa os testes, audita dependências e verifica segredos com Gitleaks.
 - O `main` aceita integração direta.
