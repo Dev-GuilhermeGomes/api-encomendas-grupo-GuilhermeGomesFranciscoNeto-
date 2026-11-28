@@ -22,5 +22,5 @@ npm start
 ## Notas da equipa anterior
 
 - Há um TODO antigo no `src/config.js` sobre variáveis de ambiente.
-- Nunca chegámos a pôr verificações de segurança no CI.
+- O CI executa os testes, audita dependências e verifica segredos com Gitleaks.
 - O `main` aceita integração direta.
